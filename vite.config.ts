@@ -1,7 +1,17 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/** GitHub Pages project site: set BASE_URL=/仓库名/ in CI (trailing slash). */
+function appBase(): string {
+  const raw = process.env.BASE_URL?.trim();
+  if (!raw || raw === '/') return '/';
+  return raw.endsWith('/') ? raw : `${raw}/`;
+}
+
+const base = appBase();
+
 export default defineConfig({
+  base,
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
@@ -13,8 +23,8 @@ export default defineConfig({
         theme_color: '#2a3142',
         background_color: '#1a1e26',
         display: 'standalone',
-        scope: '/',
-        start_url: '/',
+        scope: base,
+        start_url: base,
         lang: 'zh-CN',
         icons: [
           {
