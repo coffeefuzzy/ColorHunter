@@ -1,0 +1,313 @@
+:root {
+  color-scheme: dark;
+  --bg: #1a1e26;
+  --bg-elevated: #222831;
+  --text: #e8e6e3;
+  --muted: #9aa3b2;
+  --accent: #8b9cb3;
+  --danger: #c49a8c;
+  --radius: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-x: env(safe-area-inset-left, 0px);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  min-height: 100vh;
+  background: radial-gradient(120% 90% at 50% 0%, #252b36 0%, var(--bg) 55%);
+  color: var(--text);
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+#app {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  min-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-x))
+    calc(12px + var(--safe-bottom));
+  max-width: 820px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.hud strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hud .time {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel {
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--muted) 22%, transparent);
+  border-radius: var(--radius);
+  padding: 28px 22px;
+  text-align: center;
+}
+
+.panel h1 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.panel p {
+  margin: 0 0 22px;
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 26px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--accent) 35%, var(--bg-elevated));
+  color: var(--text);
+  min-height: 44px;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, white);
+  outline-offset: 2px;
+}
+
+.board-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.board {
+  --gap-h: clamp(6px, 1.5vmin, 12px);
+  --gap-v: clamp(5px, 1.2vmin, 10px);
+  /* Space for top bar, HUD, footer, padding (keep entire UI on one screen) */
+  --reserve-y: calc(
+    10rem + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)
+  );
+  --reserve-x: calc(1.5rem + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+  /*
+    Cell fits in both width and height of the viewport so the board never exceeds one page.
+    Cap with 4.25rem so a few icons never become huge on wide / short layouts.
+  */
+  --cell-size: max(
+    40px,
+    min(
+      4.25rem,
+      calc(
+        (
+            min(100vw, 51.25rem) - var(--reserve-x) -
+              (var(--cols, 6) - 1) * var(--gap-h)
+          ) / var(--cols, 6)
+      ),
+      calc(
+        (
+            100dvh - var(--reserve-y) - (var(--rows, 6) - 1) *
+              var(--gap-v)
+          ) / var(--rows, 6)
+      )
+    )
+  );
+
+  width: 100%;
+  max-width: 100%;
+  max-height: min(100%, calc(100dvh - var(--reserve-y)));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-v);
+  padding: 2px;
+  opacity: 0;
+  transform: scale(0.98);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease;
+}
+
+.board-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gap-h);
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Brick-style offset on alternating rows — not a rigid grid */
+.board-row--stagger {
+  padding-left: min(calc(var(--cell-size, 52px) * 0.42), 2.75rem);
+}
+
+.board--shown {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cell {
+  --tilt: 0deg;
+  box-sizing: border-box;
+  flex: 0 0 var(--cell-size);
+  width: var(--cell-size);
+  height: var(--cell-size);
+  min-width: 0;
+  border: none;
+  border-radius: 14px;
+  padding: clamp(3px, 0.45vmin, 7px);
+  background: color-mix(in srgb, var(--bg-elevated) 65%, transparent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(var(--tilt));
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.cell:hover {
+  background: color-mix(in srgb, var(--bg-elevated) 85%, transparent);
+}
+
+.cell:active {
+  transform: rotate(var(--tilt)) scale(0.96);
+}
+
+.shape {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: scale(1.05);
+  transform-origin: center center;
+}
+
+.foot {
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, #0b0d11 55%, transparent);
+  backdrop-filter: blur(6px);
+  z-index: 10;
+}
+
+.overlay[hidden] {
+  display: none !important;
+}
+
+.overlay-card {
+  width: min(420px, 100%);
+  background: var(--bg-elevated);
+  border-radius: var(--radius);
+  padding: 24px 22px;
+  border: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+  text-align: center;
+}
+
+.overlay-card h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.overlay-card p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.stat-line {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.stat-line .label {
+  color: var(--muted);
+}
+
+[hidden] {
+  display: none !important;
+}
